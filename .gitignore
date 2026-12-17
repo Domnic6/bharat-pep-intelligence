@@ -1,0 +1,65 @@
+# Personal disclosure data — keep local
+data_raw/
+data_clean/
+
+# Database backups and dumps
+*.sql
+*.sql.gz
+
+# Downloaded source pages
+*_downloaded.html
+
+# Python environment and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+
+# Local backups
+*_backup*
+data_clean_backup_*/
+
+# Internal recovery and diagnostic scripts
+scripts/04_load_mysql.py
+scripts/03_parse_affidavits_backup.py
+scripts/diagnose_corporate_parser.py
+scripts/recover_candidate_164.py
+scripts/test_corporate_candidate.py
+.streamlit/secrets.toml
+
+# Local research extracts and inspection files
+section1_profiles_extracted_working.csv
+section1_profile_link_check.csv
+wealth_party_inspection.txt
+
+# Local editor and IDE metadata
+.vscode/
+.idea/
+
+# Local application backups and previous versions
+app/backup_before_ui_redesign/
+app/*.before_*
+
+# Internal candidate investigation artifact
+app/liability_investigation_251_257.json
+
+# Previous pipeline versions
+scripts/*.before_*
+# Legacy and database-import utilities — retain locally, exclude from public repository
+scripts/05_load_mysql_safe.py
+scripts/06_verify_section1.py
+scripts/07_verify_profile_links.py
+scripts/08_extract_section1.py
+scripts/09_build_all_sections.py
+scripts/11_import_staging_csvs.py
+# Internal inspection, superseded extraction and application-editing utilities
+scripts/000_check_links.py
+scripts/00_inspect_myneta.py
+scripts/01_fetch_lok_sabha.py
+scripts/02_inspect_candidate.py
+scripts/03_parse_affidavits.py
+scripts/_compact_criminal_case_register.py
+scripts/_redesign_criminal_legal.py
+scripts/_refine_criminal_legal_ui.py
+scripts/inspect_raw_candidates.py
