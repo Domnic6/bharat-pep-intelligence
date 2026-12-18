@@ -48,4 +48,12 @@ def get_db_connection():
             "or MYSQL_USER and MYSQL_PASSWORD environment variables."
         )
 
+    ssl_ca = setting("mysql_ssl_ca")
+    if ssl_ca:
+        config.update({
+            "ssl_ca": ssl_ca,
+            "ssl_verify_cert": True,
+            "ssl_verify_identity": True,
+        })
+
     return mysql.connector.connect(**config)
