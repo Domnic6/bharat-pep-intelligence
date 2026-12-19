@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://domnic6.github.io/bharat-pep-intelligence/sitemap.xml
