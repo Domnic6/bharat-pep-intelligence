@@ -66,5 +66,21 @@ def get_connection_pool():
 
 
 def get_db_connection():
-    """Get a reusable connection from the cached database pool."""
-    return get_connection_pool().get_connection()
+    """Get a reusable connection and measure pool access separately."""
+    import time
+
+    pool_start = time.perf_counter()
+    pool = get_connection_pool()
+    pool_ms = (time.perf_counter() - pool_start) * 1000
+
+    checkout_start = time.perf_counter()
+    connection = pool.get_connection()
+    checkout_ms = (time.perf_counter() - checkout_start) * 1000
+
+    print(
+        f"[POOL-PERF] pool_access_ms={pool_ms:.1f} "
+        f"connection_checkout_ms={checkout_ms:.1f}",
+        flush=True,
+    )
+
+    return connection
