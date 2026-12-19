@@ -16,6 +16,20 @@ from data import (
     get_candidate_criminal_legal,
 )
 
+import data as data_module
+import inspect
+
+print(
+    f"[MODULE-PERF] data_module_file={data_module.__file__}",
+    flush=True,
+)
+
+print(
+    f"[MODULE-PERF] db_perf_logger_present="
+    f"{'[DB-PERF]' in inspect.getsource(data_module._fetch_query)}",
+    flush=True,
+)
+
 
 st.set_page_config(
     page_title="BHARAT PEP INTELLIGENCE",
