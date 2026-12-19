@@ -1,11 +1,66 @@
 ﻿import os
+import queue
+import time
+
+import mysql.connector.pooling as pooling
 
 import mysql.connector
-from mysql.connector.pooling import MySQLConnectionPool
+
 import streamlit as st
 
 
 DATABASE_NAME = "bharat_pep_intelligence_2024"
+
+
+
+class DiagnosticConnectionPool(pooling.MySQLConnectionPool):
+    """Preserve normal checkout while measuring health checks and reconnects."""
+
+    def get_connection(self):
+        with pooling.CONNECTION_POOL_LOCK:
+            try:
+                cnx = self._cnx_queue.get(block=False)
+            except queue.Empty as err:
+                raise pooling.PoolError(
+                    "Failed getting connection; pool exhausted"
+                ) from err
+
+            ping_start = time.perf_counter()
+            connected = cnx.is_connected()
+            ping_ms = (time.perf_counter() - ping_start) * 1000
+
+            reconnect_needed = (
+                not connected
+                or self._config_version != cnx.pool_config_version
+            )
+
+            reconnect_ms = 0.0
+
+            if reconnect_needed:
+                cnx.config(**self._cnx_config)
+                reconnect_start = time.perf_counter()
+
+                try:
+                    cnx.reconnect()
+                except pooling.InterfaceError:
+                    self._queue_connection(cnx)
+                    raise
+                finally:
+                    reconnect_ms = (
+                        time.perf_counter() - reconnect_start
+                    ) * 1000
+
+                cnx.pool_config_version = self._config_version
+
+            print(
+                f"[POOL-CHECKOUT] ping_ms={ping_ms:.1f} "
+                f"ping_connected={connected} "
+                f"reconnect_needed={reconnect_needed} "
+                f"reconnect_ms={reconnect_ms:.1f}",
+                flush=True,
+            )
+
+            return pooling.PooledMySQLConnection(self, cnx)
 
 
 @st.cache_resource
@@ -58,7 +113,7 @@ def get_connection_pool():
             "ssl_verify_identity": True,
         })
 
-    return MySQLConnectionPool(
+    return DiagnosticConnectionPool(
         pool_name="bharat_pep_pool",
         pool_size=5,
         **config,
