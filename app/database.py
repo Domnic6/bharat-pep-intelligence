@@ -1,14 +1,16 @@
 ﻿import os
 
 import mysql.connector
+from mysql.connector.pooling import MySQLConnectionPool
 import streamlit as st
 
 
 DATABASE_NAME = "bharat_pep_intelligence_2024"
 
 
-def get_db_connection():
-    """Create a secure connection to the project database."""
+@st.cache_resource
+def get_connection_pool():
+    """Create and cache a reusable pool of secure database connections."""
 
     try:
         secrets = st.secrets
@@ -56,4 +58,13 @@ def get_db_connection():
             "ssl_verify_identity": True,
         })
 
-    return mysql.connector.connect(**config)
+    return MySQLConnectionPool(
+        pool_name="bharat_pep_pool",
+        pool_size=5,
+        **config,
+    )
+
+
+def get_db_connection():
+    """Get a reusable connection from the cached database pool."""
+    return get_connection_pool().get_connection()

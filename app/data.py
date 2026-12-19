@@ -1,4 +1,5 @@
 from database import get_db_connection
+import streamlit as st
 
 
 def fetch_all(query, params=None):
@@ -25,6 +26,7 @@ def fetch_one(query, params=None):
         connection.close()
 
 
+@st.cache_data(ttl=86400)
 def get_dashboard_metrics():
     """
     Return meaningful, candidate-level public research metrics.
@@ -144,6 +146,7 @@ def search_candidates(search_term="", state="", party=""):
     return fetch_all(query, params)
 
 
+@st.cache_data(ttl=86400)
 def get_filter_options():
     states = fetch_all(
         "SELECT DISTINCT state FROM election_entries "
@@ -160,6 +163,7 @@ def get_filter_options():
     )
 
 
+@st.cache_data(ttl=86400)
 def get_party_candidate_counts():
     """Return unique candidate counts by political party."""
     return fetch_all(

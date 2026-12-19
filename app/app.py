@@ -1,4 +1,4 @@
-import streamlit as st
+﻿import streamlit as st
 import pandas as pd
 import json
 
@@ -400,10 +400,8 @@ def render_candidate(candidate_pk):
         None,
     )
 
-    st.divider()
-
     with st.container(border=True):
-        photo_col, identity_col = st.columns([1, 4], gap="large")
+        photo_col, identity_col = st.columns([0.9, 4.1], gap="medium")
 
         with photo_col:
             photo = profile.get("photo_url")
@@ -416,31 +414,50 @@ def render_candidate(candidate_pk):
                 st.caption("Photograph unavailable.")
 
         with identity_col:
-            st.markdown(
-                f'<div class="candidate-name">{profile["candidate_name"]}</div>',
-                unsafe_allow_html=True,
-            )
-            st.markdown(
-                f'<div class="candidate-id">Candidate ID: '
-                f'{profile["candidate_id"]}</div>',
-                unsafe_allow_html=True,
+            name_col, election_meta_col = st.columns(
+                [1.35, 2.65],
+                vertical_alignment="bottom",
+                gap="medium",
             )
 
-            if entries:
-                for entry in entries:
-                    st.markdown(
-                        f'<div class="candidate-meta">'
-                        f'<strong>{entry.get("party") or "Party not specified"}</strong>'
-                        f' &nbsp;&middot;&nbsp; '
-                        f'{entry.get("constituency") or "Constituency unavailable"}'
-                        f' &nbsp;&middot;&nbsp; '
-                        f'{entry.get("state") or "State unavailable"}'
-                        f'</div>',
-                        unsafe_allow_html=True,
-                    )
+            with name_col:
+                st.markdown(
+                    f'<div class="candidate-name">{profile["candidate_name"]}</div>',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    f'<div class="candidate-id">Candidate ID: '
+                    f'{profile["candidate_id"]}</div>',
+                    unsafe_allow_html=True,
+                )
 
-                    if entry.get("election_type"):
-                        st.caption(f"Election: {entry['election_type']}")
+            with election_meta_col:
+                if entries:
+                    for entry in entries:
+                        party = entry.get("party") or "Party not specified"
+                        constituency = (
+                            entry.get("constituency") or "Constituency unavailable"
+                        )
+                        state = entry.get("state") or "State unavailable"
+
+                        st.markdown(
+                            f'<div class="candidate-meta" style="'
+                            f'background:#F1F5F9; padding:8px 12px; '
+                            f'border-radius:9px; border-left:3px solid #D6A84F; '
+                            f'line-height:1.5; margin-bottom:5px;">'
+                            f'<strong>{party}</strong>'
+                            f' &nbsp;&middot;&nbsp; {constituency}'
+                            f' &nbsp;&middot;&nbsp; {state}'
+                            f'</div>',
+                            unsafe_allow_html=True,
+                        )
+
+                        election_type = entry.get("election_type")
+                        if election_type:
+                            election_label = {
+                                "GENERAL_2024": "GENERAL ELECTION - 2024"
+                            }.get(str(election_type), str(election_type))
+                            st.caption(election_label)
 
                 # Source link is displayed at the bottom of the profile summary.
 
@@ -470,14 +487,13 @@ def render_candidate(candidate_pk):
                     education,
                     flags=re.IGNORECASE,
                 )
-                education_html = "".join(
-                    f'<div style="margin-left:12px;">'
-                    f'{html.escape(item.strip())}</div>'
+                education_html = "; ".join(
+                    html.escape(item.strip())
                     for item in education_items if item.strip()
                 )
                 detail_rows.append(
-                    "<div><strong>Educational qualification:</strong></div>"
-                    + education_html
+                    f"<div><strong>Educational qualification:</strong> "
+                    f"{education_html}</div>"
                 )
 
             if profile.get("self_profession"):
@@ -519,8 +535,6 @@ def render_candidate(candidate_pk):
                     + '</div>',
                     unsafe_allow_html=True,
                 )
-
-        st.divider()
 
         st.markdown("""<style>
         .candidate-name { font-size: 1.65rem !important; line-height: 1.2 !important; }
@@ -1478,15 +1492,272 @@ st.sidebar.divider()
 st.sidebar.caption("Research platform • Source-led • Evidence-based")
 
 
+
+# Creator Profile navigation and dedicated page.
+if not st.session_state.get("creator_profile_open", False):
+    if page == "Overview & Candidate Search" and st.session_state.get("selected_candidate_pk"):
+        back_action, profile_spacer, profile_action = st.columns(
+            [2, 5, 2],
+            vertical_alignment="center",
+            gap="small",
+        )
+        with back_action:
+            if st.button(
+                "Back to candidate results",
+                key="back_to_candidate_results",
+                use_container_width=True,
+            ):
+                st.session_state.pop("selected_candidate_pk", None)
+                st.session_state["scroll_to_candidate_results"] = True
+                st.rerun()
+    else:
+        profile_spacer, profile_action = st.columns([7, 2])
+    with profile_action:
+        st.markdown(
+            """
+            <style>
+            div.st-key-open_creator_profile button {
+                background: #243B53 !important;
+                color: #FFFFFF !important;
+                border: 1px solid #243B53 !important;
+                border-radius: 12px !important;
+                font-weight: 650 !important;
+                transition: background 0.18s ease, transform 0.18s ease;
+            }
+            div.st-key-open_creator_profile button:hover {
+                background: #334E68 !important;
+                border-color: #486581 !important;
+                color: #FFFFFF !important;
+                transform: translateY(-1px);
+            }
+            div.st-key-back_to_candidate_results {
+                margin-top: 1rem;
+            }
+            div.st-key-back_to_candidate_results button {
+                background: #243B53 !important;
+                color: #FFFFFF !important;
+                border: 1px solid #243B53 !important;
+                border-radius: 12px !important;
+                font-weight: 650 !important;
+                transition: background 0.18s ease, transform 0.18s ease;
+            }
+            div.st-key-back_to_candidate_results button:hover {
+                background: #334E68 !important;
+                border-color: #486581 !important;
+                color: #FFFFFF !important;
+                transform: translateY(-1px);
+            }
+            div.st-key-open_creator_profile button:after {
+                content: "";
+                display: inline-block;
+                width: 7px;
+                height: 7px;
+                margin-left: 9px;
+                border-top: 2px solid #FFFFFF;
+                border-right: 2px solid #FFFFFF;
+                transform: rotate(45deg);
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+        if st.button(
+            "Meet the Creator",
+            key="open_creator_profile",
+            icon=":material/person:",
+            type="primary",
+            use_container_width=True,
+        ):
+            st.session_state["creator_profile_open"] = True
+            st.rerun()
+
+if st.session_state.get("creator_profile_open", False):
+    from pathlib import Path
+    from urllib.parse import quote
+
+    # Creator Profile back button styling.
+    st.markdown(
+        """
+        <style>
+        div.st-key-back_from_creator_profile {
+            margin-top: 1rem;
+        }
+        div.st-key-back_from_creator_profile button {
+            background: #243B53 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #243B53 !important;
+            border-radius: 12px !important;
+            font-weight: 650 !important;
+            transition: all 0.18s ease;
+        }
+        div.st-key-back_from_creator_profile button:hover {
+            background: #334E68 !important;
+            border-color: #486581 !important;
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if st.button("Back to application", key="back_from_creator_profile"):
+        st.session_state["creator_profile_open"] = False
+        st.rerun()
+
+    st.markdown(
+        '<p class="project-kicker">PROJECT CREATOR</p>',
+        unsafe_allow_html=True,
+    )
+    st.title("Creator Profile")
+
+    photo_col, introduction_col = st.columns([1, 3], vertical_alignment="center")
+
+    with photo_col:
+        photo_path = Path("assets/creator_profile.jpg")
+        if photo_path.is_file():
+            st.image(str(photo_path), width=220)
+        else:
+            st.markdown(
+                """
+                <div style="width:200px;height:220px;border:1px dashed #9CA3AF;
+                border-radius:14px;display:flex;flex-direction:column;
+                align-items:center;justify-content:center;
+                background:rgba(128,128,128,0.08);">
+                    <div style="font-size:48px;">DS</div>
+                    <div style="font-size:13px;color:gray;">PHOTO PLACEHOLDER</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    with introduction_col:
+        st.header("Domnic Sunny")
+        st.subheader("Project Creator & Developer")
+        st.write(
+            "Science graduate developing practical work at the intersection "
+            "of AML/KYC research, open-source intelligence and data analytics."
+        )
+        st.write(
+            "I built BHARAT PEP INTELLIGENCE to organise public-source "
+            "information and make candidate disclosures easier to research "
+            "with source transparency and appropriate limitations."
+        )
+
+    st.divider()
+    st.subheader("Skills & Technologies")
+    st.write(
+        "Python | SQL | MySQL | BigQuery | Power BI | Excel | "
+        "Streamlit | TiDB | Data Analysis"
+    )
+
+    st.subheader("Selected Projects")
+    st.markdown("**BHARAT PEP INTELLIGENCE**")
+    st.write(
+        "An open-source research platform for PEP identification and "
+        "enhanced due diligence, built with Python, Streamlit, SQL and "
+        "relational database technology."
+    )
+    st.markdown("**E-commerce Analytics & BigQuery Warehouse**")
+    st.write(
+        "An analytics project using the public TheLook e-commerce dataset "
+        "to build warehouse tables and analyse revenue, orders, countries, "
+        "categories and brand performance."
+    )
+
+    st.divider()
+    st.subheader("Connect")
+    st.markdown(
+        "- **Email:** [domnicsunny9@gmail.com](mailto:domnicsunny9@gmail.com)\n"
+        "- **LinkedIn:** [linkedin.com/in/domnic-sunny-analyst]"
+        "(https://www.linkedin.com/in/domnic-sunny-analyst)\n"
+        "- **GitHub:** [github.com/Domnic6](https://github.com/Domnic6)"
+    )
+
+    st.divider()
+    st.subheader("Have a question?")
+    st.write(
+        "Send a message directly using this form. "
+        "Your message will be submitted to the project contact email."
+    )
+
+    import re
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    with st.form("creator_contact_form"):
+        visitor_name = st.text_input("Your name")
+        visitor_email = st.text_input("Your email address")
+        visitor_message = st.text_area("Your message", height=130)
+        contact_submitted = st.form_submit_button(
+            "Send message",
+            type="primary",
+            use_container_width=True,
+        )
+
+    if contact_submitted:
+        name_value = visitor_name.strip()
+        email_value = visitor_email.strip()
+        message_value = visitor_message.strip()
+
+        if not name_value or not email_value or not message_value:
+            st.warning("Please complete all three fields.")
+        elif not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email_value):
+            st.warning("Please enter a valid email address.")
+        else:
+            form_data = urllib.parse.urlencode({
+                "name": name_value,
+                "email": email_value,
+                "message": message_value,
+                "_subject": "Message from BHARAT PEP INTELLIGENCE",
+            }).encode("utf-8")
+
+            request = urllib.request.Request(
+                "https://formspree.io/f/xkjbvzqd",
+                data=form_data,
+                headers={
+                    "Accept": "application/json",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                method="POST",
+            )
+
+            try:
+                with urllib.request.urlopen(request, timeout=20) as response:
+                    if 200 <= response.status < 300:
+                        st.success(
+                            "Your message was submitted successfully. "
+                            "Thank you for getting in touch."
+                        )
+                    else:
+                        st.error(
+                            "The message could not be submitted. "
+                            "Please try again later."
+                        )
+            except urllib.error.HTTPError as error:
+                st.error(
+                    "The message service rejected the submission "
+                    f"(HTTP {error.code}). Please check the form configuration."
+                )
+            except urllib.error.URLError:
+                st.error(
+                    "The message service could not be reached. "
+                    "Please check your connection and try again."
+                )
+            except Exception:
+                st.error(
+                    "Something went wrong while submitting the message. "
+                    "Please try again later."
+                )
+
+    st.stop()
+
+
 # Dedicated candidate profile view.
 selected_pk = st.session_state.get("selected_candidate_pk")
 
 if page == "Overview & Candidate Search" and selected_pk:
-    if st.button("Back to candidate results", key="back_to_candidate_results"):
-        st.session_state.pop("selected_candidate_pk", None)
-        st.session_state["scroll_to_candidate_results"] = True
-        st.rerun()
-
     try:
         render_candidate(selected_pk)
     except Exception as error:
@@ -1516,7 +1787,7 @@ if page == "Overview & Candidate Search" and selected_pk:
 
 if page == "Overview & Candidate Search":
     st.markdown(
-        '<p class="project-kicker">OPEN-SOURCE RESEARCH PLATFORM</p>',
+        '<p class="project-kicker" style="margin-top: 1rem;">OPEN-SOURCE RESEARCH PLATFORM</p>',
         unsafe_allow_html=True,
     )
 
@@ -1528,6 +1799,12 @@ if page == "Overview & Candidate Search":
             '<p class="project-subtitle">Open-Source Research Platform '
             'for PEP Identification and Enhanced Due Diligence</p>',
             unsafe_allow_html=True,
+        )
+        st.text(
+            "An open-source research resource organising publicly available "
+            "2024 Lok Sabha candidate affidavits and disclosures, including "
+            "declared assets, liabilities and criminal-case information, "
+            "with source references for due diligence research."
         )
 
     with coverage_col:
@@ -1602,6 +1879,7 @@ if page == "Overview & Candidate Search":
         st.stop()
 
     def apply_state_filter():
+        st.session_state["candidate_results_page"] = 0
         selected_state = st.session_state.get(
             "homepage_selected_state", "All states"
         )
@@ -1639,6 +1917,7 @@ if page == "Overview & Candidate Search":
 
         if submitted:
             try:
+                st.session_state["candidate_results_page"] = 0
                 selected_state = st.session_state.get(
                     "homepage_selected_state", "All states"
                 )
@@ -1766,6 +2045,7 @@ if page == "Overview & Candidate Search":
                         key=f"party_filter_{index}",
                         use_container_width=True,
                     ):
+                        st.session_state["candidate_results_page"] = 0
                         # Retain the original source value for database filtering.
                         st.session_state["homepage_filter_mode"] = "party"
                         st.session_state["candidate_results"] = search_candidates(
@@ -1799,7 +2079,25 @@ if page == "Overview & Candidate Search":
 
             st.markdown("#### Matching MPs")
 
-            for candidate_pk, candidate in unique_candidates.items():
+            candidate_items = list(unique_candidates.items())
+            page_size = 25
+            total_candidates = len(candidate_items)
+            total_pages = max(1, (total_candidates + page_size - 1) // page_size)
+
+            current_page = st.session_state.get("candidate_results_page", 0)
+            current_page = max(0, min(current_page, total_pages - 1))
+            st.session_state["candidate_results_page"] = current_page
+
+            start_index = current_page * page_size
+            end_index = min(start_index + page_size, total_candidates)
+            candidates_to_display = candidate_items[start_index:end_index]
+
+            st.caption(
+                f"Showing candidates {start_index + 1} to {end_index} "
+                f"of {total_candidates} | Page {current_page + 1} of {total_pages}"
+            )
+
+            for candidate_pk, candidate in candidates_to_display:
                 with st.container(border=True):
                     name_col, action_col = st.columns(
                         [4, 1], vertical_alignment="center"
@@ -1822,6 +2120,38 @@ if page == "Overview & Candidate Search":
                         ):
                             st.session_state["selected_candidate_pk"] = candidate_pk
                             st.rerun()
+
+            if total_pages > 1:
+                previous_col, page_col, next_col = st.columns([1, 2, 1])
+
+                with previous_col:
+                    if st.button(
+                        "Previous",
+                        key="candidate_results_previous",
+                        disabled=current_page == 0,
+                        use_container_width=True,
+                    ):
+                        st.session_state["candidate_results_page"] = current_page - 1
+                        st.session_state["scroll_to_candidate_results"] = True
+                        st.rerun()
+
+                with page_col:
+                    st.markdown(
+                        f"<div style='text-align:center; padding-top:0.45rem;'>"
+                        f"Page {current_page + 1} of {total_pages}</div>",
+                        unsafe_allow_html=True,
+                    )
+
+                with next_col:
+                    if st.button(
+                        "Next",
+                        key="candidate_results_next",
+                        disabled=current_page >= total_pages - 1,
+                        use_container_width=True,
+                    ):
+                        st.session_state["candidate_results_page"] = current_page + 1
+                        st.session_state["scroll_to_candidate_results"] = True
+                        st.rerun()
 
         if st.session_state.pop("scroll_to_candidate_results", False):
             st.session_state["candidate_results_scroll_request"] = (
@@ -1907,8 +2237,6 @@ else:
         "all declarations, determine beneficial ownership, or "
         "replace an institution's risk-based AML/KYC assessment."
     )
-
-
 st.divider()
 st.caption(
     "BHARAT PEP INTELLIGENCE • Open-Source Research Platform "
