@@ -1,4 +1,4 @@
-﻿import os
+import os
 import queue
 import time
 
@@ -64,7 +64,7 @@ class DiagnosticConnectionPool(pooling.MySQLConnectionPool):
 
 
 @st.cache_resource
-def get_connection_pool():
+def get_connection_pool(diagnostic_version="checkout-diagnostic-v1"):
     """Create and cache a reusable pool of secure database connections."""
 
     try:
@@ -125,7 +125,7 @@ def get_db_connection():
     import time
 
     pool_start = time.perf_counter()
-    pool = get_connection_pool()
+    pool = get_connection_pool("checkout-diagnostic-v1")
     pool_ms = (time.perf_counter() - pool_start) * 1000
 
     checkout_start = time.perf_counter()
