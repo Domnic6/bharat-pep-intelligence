@@ -10,6 +10,9 @@ def _fetch_query(query, params, fetch_one):
     connection_ms = None
     execute_ms = None
     fetch_ms = None
+    cursor_create_ms = None
+    cursor_close_ms = None
+    connection_close_ms = None
     operation = "fetch_one" if fetch_one else "fetch_all"
 
     try:
@@ -17,7 +20,9 @@ def _fetch_query(query, params, fetch_one):
         connection = get_db_connection()
         connection_ms = (time.perf_counter() - connection_start) * 1000
 
+        cursor_start = time.perf_counter()
         cursor = connection.cursor(dictionary=True)
+        cursor_create_ms = (time.perf_counter() - cursor_start) * 1000
 
         execute_start = time.perf_counter()
         try:
@@ -36,11 +41,15 @@ def _fetch_query(query, params, fetch_one):
     finally:
         try:
             if cursor is not None:
+                cursor_close_start = time.perf_counter()
                 cursor.close()
+                cursor_close_ms = (time.perf_counter() - cursor_close_start) * 1000
         finally:
             try:
                 if connection is not None:
+                    connection_close_start = time.perf_counter()
                     connection.close()
+                    connection_close_ms = (time.perf_counter() - connection_close_start) * 1000
             finally:
                 total_ms = (time.perf_counter() - total_start) * 1000
                 print(
@@ -48,6 +57,9 @@ def _fetch_query(query, params, fetch_one):
                     f"connection_ms={connection_ms if connection_ms is not None else 'n/a'} "
                     f"execute_ms={execute_ms if execute_ms is not None else 'n/a'} "
                     f"fetch_ms={fetch_ms if fetch_ms is not None else 'n/a'} "
+                    f"cursor_create_ms={cursor_create_ms if cursor_create_ms is not None else 'n/a'} "
+                    f"cursor_close_ms={cursor_close_ms if cursor_close_ms is not None else 'n/a'} "
+                    f"connection_close_ms={connection_close_ms if connection_close_ms is not None else 'n/a'} "
                     f"total_ms={total_ms:.1f}",
                     flush=True,
                 )
