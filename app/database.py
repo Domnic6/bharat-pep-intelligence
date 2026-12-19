@@ -116,6 +116,7 @@ def get_connection_pool(diagnostic_version="checkout-diagnostic-v1"):
     return DiagnosticConnectionPool(
         pool_name="bharat_pep_pool",
         pool_size=5,
+        pool_reset_session=False,
         **config,
     )
 
