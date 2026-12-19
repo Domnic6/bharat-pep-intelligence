@@ -1,29 +1,64 @@
 from database import get_db_connection
 import streamlit as st
+import time
+
+
+def _fetch_query(query, params, fetch_one):
+    total_start = time.perf_counter()
+    connection = None
+    cursor = None
+    connection_ms = None
+    execute_ms = None
+    fetch_ms = None
+    operation = "fetch_one" if fetch_one else "fetch_all"
+
+    try:
+        connection_start = time.perf_counter()
+        connection = get_db_connection()
+        connection_ms = (time.perf_counter() - connection_start) * 1000
+
+        cursor = connection.cursor(dictionary=True)
+
+        execute_start = time.perf_counter()
+        try:
+            cursor.execute(query, params or ())
+        finally:
+            execute_ms = (time.perf_counter() - execute_start) * 1000
+
+        fetch_start = time.perf_counter()
+        try:
+            result = cursor.fetchone() if fetch_one else cursor.fetchall()
+        finally:
+            fetch_ms = (time.perf_counter() - fetch_start) * 1000
+
+        return result
+
+    finally:
+        try:
+            if cursor is not None:
+                cursor.close()
+        finally:
+            try:
+                if connection is not None:
+                    connection.close()
+            finally:
+                total_ms = (time.perf_counter() - total_start) * 1000
+                print(
+                    f"[DB-PERF] {operation} "
+                    f"connection_ms={connection_ms if connection_ms is not None else 'n/a'} "
+                    f"execute_ms={execute_ms if execute_ms is not None else 'n/a'} "
+                    f"fetch_ms={fetch_ms if fetch_ms is not None else 'n/a'} "
+                    f"total_ms={total_ms:.1f}",
+                    flush=True,
+                )
 
 
 def fetch_all(query, params=None):
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    try:
-        cursor.execute(query, params or ())
-        return cursor.fetchall()
-    finally:
-        cursor.close()
-        connection.close()
+    return _fetch_query(query, params, fetch_one=False)
 
 
 def fetch_one(query, params=None):
-    connection = get_db_connection()
-    cursor = connection.cursor(dictionary=True)
-
-    try:
-        cursor.execute(query, params or ())
-        return cursor.fetchone()
-    finally:
-        cursor.close()
-        connection.close()
+    return _fetch_query(query, params, fetch_one=True)
 
 
 @st.cache_data(ttl=86400)

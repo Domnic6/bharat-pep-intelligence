@@ -1,6 +1,7 @@
-﻿import streamlit as st
+import streamlit as st
 import pandas as pd
 import json
+import time
 
 from data import (
     get_dashboard_metrics,
@@ -18,7 +19,7 @@ from data import (
 
 st.set_page_config(
     page_title="BHARAT PEP INTELLIGENCE",
-    page_icon="🇮🇳",
+    page_icon="????",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -291,16 +292,25 @@ def show_records(records, columns, section_name):
                     st.caption(f"Record status: {status}")
 
 
+def _timed_call(label, function, *args, **kwargs):
+    started = time.perf_counter()
+    try:
+        return function(*args, **kwargs)
+    finally:
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        print(f"[APP-PERF] {label} elapsed_ms={elapsed_ms:.1f}", flush=True)
+
+
 def render_candidate(candidate_pk):
-    profile = get_candidate_profile(candidate_pk)
+    profile = _timed_call('profile_header_query', get_candidate_profile, candidate_pk)
 
     if not profile:
         st.error("Candidate profile could not be retrieved.")
         return
 
-    entries = get_candidate_entries(candidate_pk)
-    wealth_records = get_candidate_wealth(candidate_pk)
-    criminal_records = get_candidate_criminal_legal(candidate_pk)
+    entries = _timed_call('profile_entries_query', get_candidate_entries, candidate_pk)
+    wealth_records = _timed_call('profile_wealth_query', get_candidate_wealth, candidate_pk)
+    criminal_records = _timed_call('profile_criminal_query', get_candidate_criminal_legal, candidate_pk)
 
     def format_declared_amount(record_type):
         records = [
@@ -1759,7 +1769,7 @@ selected_pk = st.session_state.get("selected_candidate_pk")
 
 if page == "Overview & Candidate Search" and selected_pk:
     try:
-        render_candidate(selected_pk)
+        _timed_call('candidate_profile_render_total', render_candidate, selected_pk)
     except Exception as error:
         st.error("Unable to load the candidate research profile.")
         st.exception(error)
@@ -1822,7 +1832,7 @@ if page == "Overview & Candidate Search":
         """, unsafe_allow_html=True)
 
     try:
-        metrics = get_dashboard_metrics()
+        metrics = _timed_call('dashboard_metrics', get_dashboard_metrics)
 
         assets_crore = metrics["assets_total"] / 10_000_000
         liabilities_crore = metrics["liabilities_total"] / 10_000_000
@@ -1872,7 +1882,7 @@ if page == "Overview & Candidate Search":
     search_col, party_col = st.columns([1, 1], gap="large")
 
     try:
-        states, _ = get_filter_options()
+        states, _ = _timed_call('homepage_filter_options', get_filter_options)
     except Exception as error:
         st.error("Unable to load candidate search filters.")
         st.exception(error)
@@ -1884,7 +1894,7 @@ if page == "Overview & Candidate Search":
             "homepage_selected_state", "All states"
         )
         st.session_state["homepage_filter_mode"] = "state"
-        st.session_state["candidate_results"] = search_candidates(
+        st.session_state["candidate_results"] = _timed_call('candidate_search', search_candidates,
             state="" if selected_state == "All states" else selected_state
         )
         st.session_state.pop("selected_candidate_pk", None)
@@ -1921,7 +1931,7 @@ if page == "Overview & Candidate Search":
                 selected_state = st.session_state.get(
                     "homepage_selected_state", "All states"
                 )
-                st.session_state["candidate_results"] = search_candidates(
+                st.session_state["candidate_results"] = _timed_call('candidate_search', search_candidates,
                     search_term,
                     "" if selected_state == "All states" else selected_state,
                 )
@@ -1937,7 +1947,7 @@ if page == "Overview & Candidate Search":
         st.caption("Select a political party to view its MPs.")
 
         try:
-            party_counts = get_party_candidate_counts()
+            party_counts = _timed_call('homepage_party_counts', get_party_candidate_counts)
 
             party_display_names = {
                 "BJP": "Bharatiya Janata Party",
@@ -2048,7 +2058,7 @@ if page == "Overview & Candidate Search":
                         st.session_state["candidate_results_page"] = 0
                         # Retain the original source value for database filtering.
                         st.session_state["homepage_filter_mode"] = "party"
-                        st.session_state["candidate_results"] = search_candidates(
+                        st.session_state["candidate_results"] = _timed_call('candidate_search', search_candidates,
                             party=party_name
                         )
                         st.session_state.pop("selected_candidate_pk", None)
