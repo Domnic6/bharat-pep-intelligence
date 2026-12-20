@@ -1760,10 +1760,13 @@ if st.session_state.get("creator_profile_open", False):
                             "Please try again later."
                         )
             except urllib.error.HTTPError as error:
+                error_body = error.read().decode("utf-8", errors="replace")
                 st.error(
                     "The message service rejected the submission "
-                    f"(HTTP {error.code}). Please check the form configuration."
+                    f"(HTTP {error.code})."
                 )
+                st.caption("Temporary Formspree diagnostic response:")
+                st.code(error_body or "(No response body returned.)")
             except urllib.error.URLError:
                 st.error(
                     "The message service could not be reached. "
