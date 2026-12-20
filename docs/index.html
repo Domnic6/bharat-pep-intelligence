@@ -176,6 +176,17 @@
       </div>
     </div>
 
+    <section style="text-align:center;">
+      <h2>Share this project</h2>
+      <p>Find this project useful? Share it with your friends and help spread the word.</p>
+      <button class="button" id="share-project" type="button"
+        style="border:0;cursor:pointer;font:inherit;font-weight:700;">
+        Share BHARAT PEP INTELLIGENCE
+      </button>
+      <span id="share-status" role="status" aria-live="polite"
+        style="display:block;margin-top:10px;color:#267d78;font-size:14px;"></span>
+    </section>
+
     <section>
       <h2>Research Scope</h2>
       <p>
@@ -237,5 +248,32 @@
   <footer>
     BHARAT PEP INTELLIGENCE · Independent open-source research project · 2024 Lok Sabha coverage
   </footer>
+  <script>
+    (() => {
+      const button = document.getElementById("share-project");
+      const status = document.getElementById("share-status");
+      const shareData = {
+        title: "BHARAT PEP INTELLIGENCE",
+        text: "Explore this open-source research platform for PEP identification and enhanced due diligence.",
+        url: "https://bharatpepintelligence.streamlit.app/"
+      };
+      button.addEventListener("click", async () => {
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareData.url);
+            status.textContent = "Project link copied.";
+          } else {
+            window.prompt("Copy the project link:", shareData.url);
+          }
+        } catch (error) {
+          if (error && error.name !== "AbortError") {
+            window.prompt("Copy the project link:", shareData.url);
+          }
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
