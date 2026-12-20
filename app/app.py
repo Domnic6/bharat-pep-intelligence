@@ -1727,7 +1727,7 @@ if st.session_state.get("creator_profile_open", False):
 
         if not name_value or not email_value or not message_value:
             st.warning("Please complete all three fields.")
-        elif not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+", email_value):
+        elif not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email_value):
             st.warning("Please enter a valid email address.")
         else:
             form_data = urllib.parse.urlencode({
@@ -2261,6 +2261,57 @@ else:
         "all declarations, determine beneficial ownership, or "
         "replace an institution's risk-based AML/KYC assessment."
     )
+st.markdown(
+    """
+    <div style="text-align:center; padding: 12px 8px 4px;">
+      <div style="color:#183B5B; font-size:1.05rem; font-weight:700;">
+        Find this project useful? Share it with your friends and help spread the word.
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.components.v1.html(
+    """
+    <div style="display:flex; justify-content:center; padding:4px 0 12px;">
+      <button id="share-project" type="button"
+        style="background:#102D49;color:#fff;border:1px solid #A87932;
+        border-radius:9px;padding:10px 20px;font-size:15px;font-weight:700;
+        cursor:pointer;">
+        Share BHARAT PEP INTELLIGENCE
+      </button>
+      <span id="share-status" aria-live="polite"
+        style="align-self:center;margin-left:12px;color:#267D78;font-size:13px;"></span>
+    </div>
+    <script>
+      const shareButton = document.getElementById("share-project");
+      const status = document.getElementById("share-status");
+      const projectUrl = "https://bharatpepintelligence.streamlit.app/";
+      const shareData = {
+        title: "BHARAT PEP INTELLIGENCE",
+        text: "Explore this open-source research platform for PEP identification and enhanced due diligence.",
+        url: projectUrl
+      };
+      shareButton.addEventListener("click", async () => {
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(projectUrl);
+            status.textContent = "Project link copied.";
+          } else {
+            window.prompt("Copy the project link:", projectUrl);
+          }
+        } catch (error) {
+          if (error && error.name !== "AbortError") {
+            window.prompt("Copy the project link:", projectUrl);
+          }
+        }
+      });
+    </script>
+    """,
+    height=70,
+)
 st.divider()
 st.caption(
     "BHARAT PEP INTELLIGENCE • Open-Source Research Platform "
